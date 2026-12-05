@@ -1,14 +1,15 @@
 ﻿# SimpleBreakout
 
-I started with Unity Learn's SimpleBreakout project for my Week 7 Data Persistence exercise. I move a paddle to bounce a ball into bricks and earn points. My next steps are to carry the player's name from the menu into gameplay and keep the high score between sessions.
+I built on Unity Learn's SimpleBreakout starter for my GAM31000 Week 7 Data Persistence exercise. I enter a player name in the start menu and carry it into gameplay, where I move a paddle to bounce the ball into bricks. The game stores the best score and the name of the player who earned it across sessions.
 
 ## Controls
 
+- Enter a name and click **Start**. A blank name defaults to **Player**.
 - **A / D** or **Left / Right Arrow** move the paddle.
 - **Space** launches the ball or restarts after game over.
 
 ## Unity setup
 
-The starter project specifies Unity **6000.0.76f1**. Open this folder in Unity Hub, then open `Assets/Scenes/main.unity` to play the starter scene.
+I used Unity **6000.4.0f1**. In Unity Hub, open this project folder, then open `Assets/Scenes/StartMenu.unity` and press **Play**.
 
-Codex helped set up the separate Git repository, check which files belonged in it, and document the starter controls.
+I implemented the player-name and high-score features. Codex helped set up Git, review the saved files, and prepare the commits and README. This project is part of my [Scripting for Games coursework](https://github.com/matthewgraham785/Scripting-for-Games).

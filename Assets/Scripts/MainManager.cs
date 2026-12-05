@@ -1,9 +1,7 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-using UnityEngine.InputSystem; // MIGRATED: New Input System namespace
 
 public class MainManager : MonoBehaviour
 {
@@ -12,47 +10,51 @@ public class MainManager : MonoBehaviour
     public Rigidbody Ball;
 
     public Text ScoreText;
+    [SerializeField] private Text bestScoreText;
     public GameObject GameOverText;
 
-    private bool m_Started = false;
+    private const string HighScoreKey = "BrickBreaker.HighScore";
+    private const string HighScoreNameKey = "BrickBreaker.HighScoreName";
+
+    private bool m_Started;
+    private bool m_GameOver;
     private int m_Points;
+    private int m_HighScore;
+    private string m_HighScoreName;
 
-    private bool m_GameOver = false;
-
-    // MIGRATED: InputAction replaces Input.GetKeyDown(KeyCode.Space)
     private InputAction m_LaunchAction;
 
-    // MIGRATED: bind the Space key as a button action
     void Awake()
     {
         m_LaunchAction = new InputAction("Launch", InputActionType.Button, "<Keyboard>/space");
     }
 
-    // MIGRATED: enable the action while the component is active
     void OnEnable()
     {
         m_LaunchAction.Enable();
     }
 
-    // MIGRATED: disable the action when the component is inactive
     void OnDisable()
     {
         m_LaunchAction.Disable();
     }
 
-    // Start is called before the first frame update
     void Start()
     {
+        m_HighScore = PlayerPrefs.GetInt(HighScoreKey, 0);
+        m_HighScoreName = PlayerPrefs.GetString(HighScoreNameKey, "");
+        UpdateScoreDisplay();
+
         const float step = 0.6f;
         int perLine = Mathf.FloorToInt(4.0f / step);
 
-        int[] pointCountArray = new [] {1,1,2,2,5,5};
+        int[] pointCountArray = { 1, 1, 2, 2, 5, 5 };
         for (int i = 0; i < LineCount; ++i)
         {
             for (int x = 0; x < perLine; ++x)
             {
                 Vector3 position = new Vector3(-1.5f + step * x, 2.5f + i * 0.3f, 0);
-                var brick = Instantiate(BrickPrefab, position, Quaternion.identity);
+                Brick brick = Instantiate(BrickPrefab, position, Quaternion.identity);
                 brick.PointValue = pointCountArray[i];
                 brick.onDestroyed.AddListener(AddPoint);
             }
@@ -63,7 +65,7 @@ public class MainManager : MonoBehaviour
     {
         if (!m_Started)
         {
-            if (m_LaunchAction.WasPressedThisFrame()) // MIGRATED: was Input.GetKeyDown(KeyCode.Space)
+            if (m_LaunchAction.WasPressedThisFrame())
             {
                 m_Started = true;
                 float randomDirection = Random.Range(-1.0f, 1.0f);
@@ -76,7 +78,7 @@ public class MainManager : MonoBehaviour
         }
         else if (m_GameOver)
         {
-            if (m_LaunchAction.WasPressedThisFrame()) // MIGRATED: was Input.GetKeyDown(KeyCode.Space)
+            if (m_LaunchAction.WasPressedThisFrame())
             {
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
             }
@@ -86,7 +88,27 @@ public class MainManager : MonoBehaviour
     void AddPoint(int point)
     {
         m_Points += point;
-        ScoreText.text = $"Score : {m_Points}";
+
+        if (m_Points > m_HighScore)
+        {
+            m_HighScore = m_Points;
+            m_HighScoreName = StartMenuController.PlayerName;
+
+            PlayerPrefs.SetInt(HighScoreKey, m_HighScore);
+            PlayerPrefs.SetString(HighScoreNameKey, m_HighScoreName);
+            PlayerPrefs.Save();
+        }
+
+        UpdateScoreDisplay();
+    }
+
+   private void UpdateScoreDisplay()
+    {
+        ScoreText.text = $"{StartMenuController.PlayerName} - Score: {m_Points}";
+
+        bestScoreText.text = string.IsNullOrEmpty(m_HighScoreName)
+            ? "Best Score: None yet"
+            : $"Best Score: {m_HighScoreName} - {m_HighScore}";
     }
 
     public void GameOver()
